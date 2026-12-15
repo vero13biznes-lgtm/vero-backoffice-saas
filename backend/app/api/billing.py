@@ -9,7 +9,7 @@ from app.core.models import Organization, Subscription, SubscriptionStatus
 settings = get_settings()
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
-router = APIRouter(prefix="/api/v1/billing", tags=["Billing"])
+router = APIRouter(tags=["Billing"])
 
 PLAN_PRICES = {
     "starter": settings.STRIPE_PRICE_STARTER,

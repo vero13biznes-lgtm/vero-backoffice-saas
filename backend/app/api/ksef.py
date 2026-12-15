@@ -8,7 +8,7 @@ from app.core.database import get_db
 from app.core.models import Organization
 from app.services.ksef_service import KSeFService
 
-router = APIRouter(prefix="/api/v1/ksef", tags=["KSeF & VAT"])
+router = APIRouter(tags=["KSeF & VAT"])
 
 class NipVerifyRequest(BaseModel):
     nip: str

@@ -8,7 +8,7 @@ from app.core.database import get_db
 from app.core.models import Organization, User, AutomationRule
 from app.core.security import encrypt_token, decrypt_token
 
-router = APIRouter(prefix="/api/v1/settings", tags=["Settings"])
+router = APIRouter(tags=["Settings"])
 
 class AutomationRuleCreate(BaseModel):
     name: str
