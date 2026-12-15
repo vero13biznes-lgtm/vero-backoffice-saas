@@ -39,3 +39,9 @@ export const settingsApi = {
   updateRule: (ruleId: string, data: any) => api.patch(`/automation-rules/${ruleId}`, data),
   deleteRule: (ruleId: string) => api.delete(`/automation-rules/${ruleId}`),
 };
+
+export const ksefApi = {
+  verifyVat: (nip: string) => api.post('/ksef/verify-vat', { nip }),
+  getInvoices: (orgId: string) => api.get('/ksef/invoices', { params: { org_id: orgId } }),
+  syncInvoices: (orgId: string) => api.post('/ksef/sync-invoices', { org_id: orgId }),
+};
