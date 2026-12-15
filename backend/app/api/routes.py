@@ -11,12 +11,7 @@ from app.core.security import encrypt_token, decrypt_token
 from app.services.ai_processor import process_email_with_ai
 from app.services.email_fetcher import fetch_and_process_emails
 
-from app.api.billing import router as billing_router
-from app.api.settings import router as settings_router
-
 router = APIRouter(prefix="/api/v1", tags=["Organizations"])
-router.include_router(billing_router)
-router.include_router(settings_router)
 
 class OrgCreate(BaseModel):
     name: str

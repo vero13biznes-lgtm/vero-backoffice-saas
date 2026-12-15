@@ -3,6 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.core.database import Base, engine
 from app.api import routes
+from app.api.billing import router as billing_router
+from app.api.settings import router as settings_router
 
 settings = get_settings()
 
@@ -22,6 +24,8 @@ app.add_middleware(
 )
 
 app.include_router(routes.router)
+app.include_router(billing_router)
+app.include_router(settings_router)
 
 @app.on_event("startup")
 def create_tables():
