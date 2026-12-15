@@ -116,14 +116,16 @@ async def _call_anthropic(sender: str, subject: str, body: str) -> Dict[str, Any
 def _mock_ai_response(sender: str, subject: str, body: str) -> Dict[str, Any]:
     """Fallback mock response dla developmentu bez kluczy API."""
     body_lower = body.lower()
+    subject_lower = subject.lower()
+    combined = f"{subject_lower} {body_lower}"
     
-    if any(kw in body_lower for kw in ["faktura", "invoice", "vat", "płatność", "nip"]):
+    if any(kw in combined for kw in ["faktura", "fakturę", "invoice", "vat", "płatność", "nip"]):
         category = "FAKTURA"
-    elif any(kw in body_lower for kw in ["oferta", "wycena", "cen", "dostępność", "zamawiam"]):
+    elif any(kw in combined for kw in ["oferta", "wycena", "cen", "dostępność", "zamawiam"]):
         category = "ZAPYTANIE_OFERTOWE"
-    elif any(kw in body_lower for kw in ["zamówienie", "order", "potwierdzam", "wysyłka"]):
+    elif any(kw in combined for kw in ["zamówienie", "order", "potwierdzam", "wysyłka"]):
         category = "ZAMOWIENIE"
-    elif any(kw in body_lower for kw in ["newsletter", "marketing", "promocja", "odpisz", "unsubscribe"]):
+    elif any(kw in combined for kw in ["newsletter", "marketing", "promocja", "odpisz", "unsubscribe"]):
         category = "SPAM"
     else:
         category = "INNE"

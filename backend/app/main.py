@@ -6,8 +6,6 @@ from app.api import routes
 
 settings = get_settings()
 
-Base.metadata.create_all(bind=engine)
-
 app = FastAPI(
     title="Vero Backoffice AI API",
     version="1.0.0",
@@ -24,6 +22,10 @@ app.add_middleware(
 )
 
 app.include_router(routes.router)
+
+@app.on_event("startup")
+def create_tables():
+    Base.metadata.create_all(bind=engine)
 
 @app.get("/health")
 def health():

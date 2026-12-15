@@ -54,11 +54,12 @@ def create_organization(data: OrgCreate, db: Session = Depends(get_db)):
     db.add(user)
     
     # Domyślna subskrypcja (trial)
+    from dateutil.relativedelta import relativedelta
     sub = Subscription(
         organization_id=org.id,
         status=SubscriptionStatus.TRIALING,
         plan_name="starter",
-        current_period_end=datetime.now(timezone.utc).replace(month=datetime.now().month + 1)
+        current_period_end=datetime.now(timezone.utc) + relativedelta(months=1)
     )
     db.add(sub)
     
@@ -72,6 +73,36 @@ def create_organization(data: OrgCreate, db: Session = Depends(get_db)):
         subscription_status=sub.status.value,
         plan_name=sub.plan_name
     )
+
+class EmailInput(BaseModel):
+    sender: str
+    subject: str
+    body_content: str
+
+class ExtractionResponse(BaseModel):
+    category: str
+    summary: str
+    extracted_fields: dict
+    suggested_reply: str
+
+@router.post("/process-email", response_model=ExtractionResponse)
+async def process_incoming_email(data: EmailInput, org_id: str = "org_default_demo", db: Session = Depends(get_db)):
+    """Endpoint do przetwarzania wiadomości e-mail przez AI."""
+    # Sprawdź subskrypcję
+    import uuid
+    org = db.query(Organization).filter(Organization.id == uuid.UUID(org_id)).first()
+    if not org:
+        raise HTTPException(status_code=404, detail="Organizacja nie znaleziona")
+    
+    sub = org.subscription
+    if not sub or sub.status not in [SubscriptionStatus.ACTIVE, SubscriptionStatus.TRIALING]:
+        raise HTTPException(status_code=402, detail="Wymagana aktywna subskrypcja")
+    
+    try:
+        result = await process_email_with_ai(data.sender, data.subject, data.body_content)
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 class EmailConnectRequest(BaseModel):
     provider: str  # gmail, microsoft, imap

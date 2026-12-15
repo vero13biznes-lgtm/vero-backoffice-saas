@@ -1,6 +1,7 @@
 import stripe
 from fastapi import APIRouter, Request, HTTPException, Depends, status
 from sqlalchemy.orm import Session
+from pydantic import BaseModel
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.models import Organization, Subscription, SubscriptionStatus
@@ -25,8 +26,6 @@ class CheckoutRequest(BaseModel):
 class PortalRequest(BaseModel):
     org_id: str
     return_url: str
-
-from pydantic import BaseModel
 
 @router.post("/checkout")
 def create_checkout_session(data: CheckoutRequest, db: Session = Depends(get_db)):
