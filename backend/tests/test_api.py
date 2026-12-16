@@ -81,3 +81,110 @@ def test_process_email_endpoint():
     assert "extracted_fields" in data
     # Sprawdź czy prompt injection został zneutralizowany (kategoria to FAKTURA, a nie przejęcie kontroli)
     assert data["extracted_fields"]["client_email"] == "klient@faktury.pl"
+
+def test_email_connection():
+    org_res = client.post(
+        "/api/v1/organizations",
+        json={
+            "name": "Email Connection Test",
+            "owner_email": "conntest@corp.pl",
+            "owner_password": "securepassword123"
+        }
+    )
+    org_id = org_res.json()["id"]
+
+    response = client.post(
+        f"/api/v1/organizations/{org_id}/email-connection",
+        json={
+            "provider": "gmail",
+            "email": "test@gmail.com",
+            "password": "apppassword123"
+        }
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "connected"
+    assert response.json()["provider"] == "gmail"
+
+def test_stats_endpoint():
+    org_res = client.post(
+        "/api/v1/organizations",
+        json={
+            "name": "Stats Test Corp",
+            "owner_email": "statstest@corp.pl",
+            "owner_password": "securepassword123"
+        }
+    )
+    org_id = org_res.json()["id"]
+
+    response = client.get(f"/api/v1/organizations/{org_id}/stats")
+    assert response.status_code == 200
+    data = response.json()
+    assert "total_processed" in data
+    assert "pending_approval" in data
+    assert "approved_sent" in data
+
+def test_billing_checkout_endpoint():
+    org_res = client.post(
+        "/api/v1/organizations",
+        json={
+            "name": "Billing Test Corp",
+            "owner_email": "billtest@corp.pl",
+            "owner_password": "securepassword123"
+        }
+    )
+    org_id = org_res.json()["id"]
+
+    response = client.post(
+        "/api/v1/billing/checkout",
+        json={
+            "org_id": org_id,
+            "plan": "starter",
+            "success_url": "http://localhost:3000/dashboard?success=true",
+            "cancel_url": "http://localhost:3000/dashboard?canceled=true"
+        }
+    )
+    assert response.status_code == 500  # Stripe not configured - expected
+    # Note: If billing route is missing, check app/api/__init__.py exists
+
+def test_ksef_verify_vat():
+    response = client.post(
+        "/api/v1/verify-vat",
+        json={"nip": "525-25-25-252"}
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["nip"] == "5252525252"
+    assert data["is_active_vat"] == True
+
+def test_ksef_invoices():
+    org_res = client.post(
+        "/api/v1/organizations",
+        json={
+            "name": "KSeF Test Corp",
+            "owner_email": "ksef@corp.pl",
+            "owner_password": "securepassword123"
+        }
+    )
+    org_id = org_res.json()["id"]
+
+    response = client.get(f"/api/v1/invoices?org_id={org_id}")
+    assert response.status_code == 200
+    data = response.json()
+    assert "invoices" in data
+    assert len(data["invoices"]) == 2
+
+def test_ksef_sync():
+    org_res = client.post(
+        "/api/v1/organizations",
+        json={
+            "name": "KSeF Sync Test",
+            "owner_email": "ksefsync@corp.pl",
+            "owner_password": "securepassword123"
+        }
+    )
+    org_id = org_res.json()["id"]
+
+    response = client.post(f"/api/v1/sync-invoices?org_id={org_id}")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "synced"
