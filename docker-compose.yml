@@ -156,6 +156,22 @@ services:
       timeout: 10s
       retries: 3
 
+  invoice_ai:
+    build:
+      context: ../vero_invoice_ai
+      dockerfile: Dockerfile
+    container_name: vero_invoice_ai
+    ports:
+      - "8005:8000"
+    volumes:
+      - ../vero_invoice_ai/index.html:/app/index.html:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
 volumes:
   postgres_data:
   redis_data:
